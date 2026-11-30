@@ -116,6 +116,6 @@ options:
 If you encounter any issues or have any questions, you are more than welcome to post these in the issues section of this repository (Requires a GitHub account).
 
 # Citation
-If you are using our tool in your analysis, please consider to cite us.
+If you are using our tool in your analysis, please help us by citing our work.
 
-> Angen Ø, Karstensen KT, Vilaró A, et al. Serotyping of *Actinobacillus pleuropneumoniae* based on whole genome sequencing: validation of a bioinformatic tool. *Microb Genom.* 2025;11(7):001434. doi:10.1099/mgen.0.001434
+> Angen Ø, Karstensen KT, Vilaró A, et al. [Serotyping of *Actinobacillus pleuropneumoniae* based on whole genome sequencing: validation of a bioinformatic tool](https://www.microbiologyresearch.org/content/journal/mgen/10.1099/mgen.0.001434) *Microb Genom.* 2025;11(7):001434. doi:10.1099/mgen.0.001434
