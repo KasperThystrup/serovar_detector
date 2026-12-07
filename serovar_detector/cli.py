@@ -275,6 +275,20 @@ def generate_sheets(r1, r2, reads_dir, assembly, assembly_dir, outdir, tmpdir):
   return(sample_files)
 
 
+def parse_threshold(value):
+  # Keep the documented False alias and the original misspelled option.
+  if isinstance(value, str) and value.lower() == "false":
+    return 0.0
+  try:
+    number = float(value)
+  except (TypeError, ValueError):
+    raise argparse.ArgumentTypeError("threshold must be a number between 0 and 100")
+  if not 0 <= number <= 100:
+    raise argparse.ArgumentTypeError("threshold must be between 0 and 100")
+  return number
+
+
+
 def parse_arguments():
   parser = argparse.ArgumentParser(description = "Screen read files and assemblies for Serovar biomarker genes, in order to preovide suggestions for isolate serovar. Currently only supporting Actinobacillus Pleuropneumoniae.")
   parser.add_argument("-r", "--reads_dir", metavar = "--reads_dir", dest = "reads_dir", help = "Input path to reads directory", required = False)
@@ -283,7 +297,7 @@ def parse_arguments():
   parser.add_argument("-a", "--assembly_dir", metavar = "--assembly_dir", dest = "assembly_dir", help = "Input path to assembly directory", required = False)
   parser.add_argument("-A", "--assembly", metavar = "--assembly", dest = "assembly", help = "Path to sample assembly (Disables --assembly_dir)", required = False, default = None)
   parser.add_argument("-o", "--outdir", metavar = "--outdir", dest = "outdir", help = "Output path to Results and Temporary files directory", required = True)
-  parser.add_argument("-T", "--theshold", metavar = "--theshold", dest = "threshold", help = "Cutoff threshold of match coverage and identity. Ignore threshold by setting to 0 or False. (Default: %(default)s)", default = 98)
+  parser.add_argument("-T", "--threshold", "--theshold", metavar = "--threshold", dest = "threshold", type = parse_threshold, help = "Cutoff threshold of match coverage and identity. Ignore threshold by setting to 0 or False. (Default: %(default)s)", default = 98.0)
   parser.add_argument("-t", "--threads", metavar = "--threads", dest = "threads", help = "Number of threads to allocate for the pipeline. (Default: %(default)s)", default = 3)
   parser.add_argument("-k", "--keep_tmp", dest = "keep_tmp", help = "Preserve temporary files such as KMA result files. (Default: %(default)s)", action = "store_true")
   parser.add_argument("-F", "--force", dest = "force", help = "Force rerun of all tasks in pipeline. (Default: %(default)s)", action = "store_true")
@@ -311,6 +325,10 @@ def main():
   dry_run = args.dry_run
   debug = args.debug
   tmpdir = Path(outdir / "tmp")
+  # A reference inside the temporary output tree could be overwritten or deleted.
+  if database.resolve() == tmpdir.resolve() or tmpdir.resolve() in database.resolve().parents:
+    raise SystemExit("ERROR: Reference must be outside the temporary output directory")
+
 
 
   # Polish input

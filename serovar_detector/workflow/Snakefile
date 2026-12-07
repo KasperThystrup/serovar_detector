@@ -19,7 +19,7 @@ serovar_profiles = Path(PKG_DIR / "config/serovar_profiles.yaml")
 
 # Determine database
 database_name = database.stem
-database_prefix = PKG_DIR / f"db/{database_name}"
+database_prefix = tmpdir / "reference" / database_name
 
 
 subsample_table = pep.subsample_table
