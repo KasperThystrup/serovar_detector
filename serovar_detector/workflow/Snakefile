@@ -11,6 +11,7 @@ database = Path(config["database"])
 outdir = Path(config["outdir"])
 threshold = config["threshold"]
 tmpdir = Path(config["tmpdir"])
+db_path = Path(config["db_path"])
 debug = config["debug"]
 
 # Define user project and samples
@@ -19,8 +20,7 @@ serovar_profiles = Path(PKG_DIR / "config/serovar_profiles.yaml")
 
 # Determine database
 database_name = database.stem
-database_prefix = tmpdir / "reference" / database_name
-
+database_prefix = db_path / database_name
 
 subsample_table = pep.subsample_table
 
@@ -45,4 +45,3 @@ rule all:
 include: "rules/setup_databases.smk"
 include: "rules/detect_serovars.smk"
 include: "rules/summarise_serovars.smk"
-
