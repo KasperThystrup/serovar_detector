@@ -4,10 +4,10 @@ rule copy_database:
   output:
     fasta = f"{database_prefix}.fasta"
   message:
-  	f"Copying {database_name} to job-local reference folder"
+  	f"Copying {database_name} to {db_path}"
   shell:
     """
-    cp {input.database:q} {output.fasta:q}
+    cp {input.database} {output.fasta}
     """
 
 
@@ -24,5 +24,5 @@ rule generate_kma_index:
   	f"Creating KMA index for {database_name}"
   shell:
   	"""
-  	kma index -i {input.fasta:q} -o {params.prefix:q}
+  	kma index -i {input.fasta} -o {params.prefix}
   	"""
