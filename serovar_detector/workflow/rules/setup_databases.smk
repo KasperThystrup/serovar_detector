@@ -4,7 +4,7 @@ rule copy_database:
   output:
     fasta = f"{database_prefix}.fasta"
   message:
-  	f"Copying {database_name} to system database folder"
+  	f"Copying {database_name} to {db_path}"
   shell:
     """
     cp {input.database} {output.fasta}

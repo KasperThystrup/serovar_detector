@@ -16,7 +16,7 @@ import shutil
 
 PKG_DIR = resources.files("serovar_detector")
 
-def generate_configfile(database, outdir, threshold, threads, debug, tmpdir):
+def generate_configfile(database, outdir, threshold, threads, db_path, debug, tmpdir):
   print("Generating config file", end = "...")
   # Define config file
   config_file = outdir / "config.yaml"
@@ -34,7 +34,7 @@ def generate_configfile(database, outdir, threshold, threads, debug, tmpdir):
 
   config = {
     "database": str(database), "outdir": str(out_path), "threshold": threshold,
-    "tmpdir": str(tmpdir), "debug": debug, "threads": threads
+    "tmpdir": str(tmpdir), "db_path": str(db_path), "debug": debug, "threads": threads
   }
 
   with open(config_file, "w") as config_yaml:
@@ -70,8 +70,6 @@ def create_file_table(pattern, file_list, type):
   
 
   return metadata
-
-
 
 
 def screen_files(path, type, single):
@@ -275,6 +273,18 @@ def generate_sheets(r1, r2, reads_dir, assembly, assembly_dir, outdir, tmpdir):
   return(sample_files)
 
 
+def parse_threshold(value):
+  # Ensure that the threshold are provided as a numeric value between 0 and 100
+  try:
+    number = float(value)
+    if not 0 <= number <= 100:
+      raise ValueError
+  except (TypeError, ValueError):
+    raise argparse.ArgumentTypeError("Threshold percentage must be a number between 0 and 100")
+  
+  return number
+
+
 def parse_arguments():
   parser = argparse.ArgumentParser(description = "Screen read files and assemblies for Serovar biomarker genes, in order to preovide suggestions for isolate serovar. Currently only supporting Actinobacillus Pleuropneumoniae.")
   parser.add_argument("-r", "--reads_dir", metavar = "--reads_dir", dest = "reads_dir", help = "Input path to reads directory", required = False)
@@ -283,13 +293,14 @@ def parse_arguments():
   parser.add_argument("-a", "--assembly_dir", metavar = "--assembly_dir", dest = "assembly_dir", help = "Input path to assembly directory", required = False)
   parser.add_argument("-A", "--assembly", metavar = "--assembly", dest = "assembly", help = "Path to sample assembly (Disables --assembly_dir)", required = False, default = None)
   parser.add_argument("-o", "--outdir", metavar = "--outdir", dest = "outdir", help = "Output path to Results and Temporary files directory", required = True)
-  parser.add_argument("-T", "--theshold", metavar = "--theshold", dest = "threshold", help = "Cutoff threshold of match coverage and identity. Ignore threshold by setting to 0 or False. (Default: %(default)s)", default = 98)
+  parser.add_argument("-T", "--threshold", metavar = "--threshold", dest = "threshold", type = parse_threshold, help = "Cutoff threshold percentage of match coverage and identity. (Default: %(default)s)", default = 98.0)
   parser.add_argument("-t", "--threads", metavar = "--threads", dest = "threads", help = "Number of threads to allocate for the pipeline. (Default: %(default)s)", default = 3)
   parser.add_argument("-k", "--keep_tmp", dest = "keep_tmp", help = "Preserve temporary files such as KMA result files. (Default: %(default)s)", action = "store_true")
   parser.add_argument("-F", "--force", dest = "force", help = "Force rerun of all tasks in pipeline. (Default: %(default)s)", action = "store_true")
   parser.add_argument("-c", "--noconda", dest = "noconda", help = "Don't let snakemake handle conda execution in rules. Enable this option if the pipeline should run in the current loaded environment. (Default: %(default)s)", action = "store_true")
   parser.add_argument("-n", "--dry_run", dest = "dry_run", help = "Perform a dry run with Snakemake to see jobs but without executing them. (Default: %(default)s)", action = "store_true")
   parser.add_argument("-D", "--database", metavar = "--database", dest = "database", help = "Path to database Fasta file. (Default: %(default)s)", default = f"{PKG_DIR}/db/Actinobacillus_pleuropneumoniae.fasta")
+  parser.add_argument("-p", "--db_path", metavar = "--db_path", dest = "db_path", help = "Directory to store database indices. (Default: %(default)s)", default = f"{PKG_DIR}/db/Actinobacillus_pleuropneumoniae.fasta")
   parser.add_argument("-d", "--debug", dest = "debug", help = "Enable debug mode, prints more messages and stores snakemake object for inspection in R. (Default: %(default)s)", action = "store_true")
   parser.add_argument("-v", "--version", action="version", version=f"serovar_detector {__version__}")
 
@@ -301,7 +312,6 @@ def main():
   # Derrive arguments
   args = parse_arguments()
 
-  database = Path(args.database).absolute()
   outdir = Path(args.outdir).absolute()
   threshold = args.threshold
   keep_tmp = args.keep_tmp
@@ -309,9 +319,10 @@ def main():
   force = args.force
   noconda = args.noconda
   dry_run = args.dry_run
+  database = Path(args.database).absolute()
+  db_path = Path(args.db_path).absolute()
   debug = args.debug
   tmpdir = Path(outdir / "tmp")
-
 
   # Polish input
   r1 = None
@@ -335,11 +346,10 @@ def main():
     raise ValueError("No input files or directories provided for reads or assemblies.")
 
   # Prepare config file for snakemake
-  config_file = generate_configfile(database = database, outdir = outdir, threshold = threshold, threads = threads, debug = debug, tmpdir = tmpdir)
+  config_file = generate_configfile(database = database, outdir = outdir, threshold = threshold, threads = threads, db_path = db_path, debug = debug, tmpdir = tmpdir)
 
   # Generate subsample sheet
   sample_files = generate_sheets(r1 = r1, r2 = r2, reads_dir = reads_dir, assembly = assembly, assembly_dir = assembly_dir, outdir = outdir, tmpdir = tmpdir)
-
 
   if len(sample_files) == 0:
     print("Nothing to do exitting!")
@@ -352,7 +362,6 @@ def main():
     snake_args += "--forceall "
   if dry_run:
     snake_args += "--dryrun "
-
 
   snakemake_cmd = f"snakemake {snake_args}"
   if debug:
