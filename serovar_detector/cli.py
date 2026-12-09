@@ -34,7 +34,7 @@ def generate_configfile(database, outdir, threshold, threads, db_path, debug, tm
 
   config = {
     "database": str(database), "outdir": str(out_path), "threshold": threshold,
-    "tmpdir": str(tmpdir), "db_path": db_path, "debug": debug, "threads": threads
+    "tmpdir": str(tmpdir), "db_path": str(db_path), "debug": debug, "threads": threads
   }
 
   with open(config_file, "w") as config_yaml:
