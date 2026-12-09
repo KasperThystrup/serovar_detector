@@ -34,7 +34,7 @@ def generate_configfile(database, outdir, threshold, threads, db_path, debug, tm
 
   config = {
     "database": str(database), "outdir": str(out_path), "threshold": threshold,
-    "tmpdir": str(tmpdir), "debug": debug, "threads": threads
+    "tmpdir": str(tmpdir), "db_path": db_path, "debug": debug, "threads": threads
   }
 
   with open(config_file, "w") as config_yaml:
@@ -346,7 +346,7 @@ def main():
     raise ValueError("No input files or directories provided for reads or assemblies.")
 
   # Prepare config file for snakemake
-  config_file = generate_configfile(database = database, outdir = outdir, threshold = threshold, threads = threads, db_path, debug = debug, tmpdir = tmpdir)
+  config_file = generate_configfile(database = database, outdir = outdir, threshold = threshold, threads = threads, db_path = db_path, debug = debug, tmpdir = tmpdir)
 
   # Generate subsample sheet
   sample_files = generate_sheets(r1 = r1, r2 = r2, reads_dir = reads_dir, assembly = assembly, assembly_dir = assembly_dir, outdir = outdir, tmpdir = tmpdir)
