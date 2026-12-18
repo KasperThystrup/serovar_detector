@@ -300,7 +300,7 @@ def parse_arguments():
   parser.add_argument("-c", "--noconda", dest = "noconda", help = "Don't let snakemake handle conda execution in rules. Enable this option if the pipeline should run in the current loaded environment. (Default: %(default)s)", action = "store_true")
   parser.add_argument("-n", "--dry_run", dest = "dry_run", help = "Perform a dry run with Snakemake to see jobs but without executing them. (Default: %(default)s)", action = "store_true")
   parser.add_argument("-D", "--database", metavar = "--database", dest = "database", help = "Path to database Fasta file. (Default: %(default)s)", default = f"{PKG_DIR}/db/Actinobacillus_pleuropneumoniae.fasta")
-  parser.add_argument("-p", "--db_path", metavar = "--db_path", dest = "db_path", help = "Directory to store database indices. (Default: %(default)s)", default = f"{PKG_DIR}/db/Actinobacillus_pleuropneumoniae.fasta")
+  parser.add_argument("-p", "--db_path", metavar = "--db_path", dest = "db_path", help = "Directory to store database indices. (Default: %(default)s)", default = f"{PKG_DIR}/db")
   parser.add_argument("-d", "--debug", dest = "debug", help = "Enable debug mode, prints more messages and stores snakemake object for inspection in R. (Default: %(default)s)", action = "store_true")
   parser.add_argument("-v", "--version", action="version", version=f"serovar_detector {__version__}")
 
